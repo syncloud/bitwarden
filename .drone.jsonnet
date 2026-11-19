@@ -1,5 +1,5 @@
 local name = 'bitwarden';
-local nginx = '1.24.0';
+local nginx = '1.30.7';
 local version = '1.37.0';
 local python = '3.12-slim-bookworm';
 local debian = 'bookworm-slim';
