@@ -6,9 +6,9 @@ cd "$DIR"
 ARTIFACT_SUBDIR=$1
 SPEC=$2
 
-export PLAYWRIGHT_FULL_DOMAIN=bookworm.com
-export PLAYWRIGHT_APP_DOMAIN=bitwarden.bookworm.com
-export PLAYWRIGHT_DEVICE_HOST=bitwarden.bookworm.com
+export PLAYWRIGHT_FULL_DOMAIN=trixie.com
+export PLAYWRIGHT_APP_DOMAIN=bitwarden.trixie.com
+export PLAYWRIGHT_DEVICE_HOST=bitwarden.trixie.com
 export PLAYWRIGHT_DEVICE_USER=user
 export PLAYWRIGHT_DEVICE_PASSWORD=Password1
 export PLAYWRIGHT_ARTIFACT_DIR=/drone/src/artifact/${ARTIFACT_SUBDIR}
