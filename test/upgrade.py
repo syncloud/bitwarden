@@ -1,5 +1,6 @@
 import pytest
 import requests
+import snapd
 from subprocess import check_output
 from syncloudlib.integration.hosts import add_host_alias
 from syncloudlib.integration.installer import local_install
@@ -19,8 +20,9 @@ def module_setup(request, device, artifact_dir):
     request.addfinalizer(module_teardown)
 
 
-def test_start(module_setup, app, device_host, domain):
+def test_start(module_setup, app, device_host, domain, device):
     add_host_alias(app, device_host, domain)
+    snapd.settle(device)
 
 
 def test_upgrade(device_host, device_password, app_archive_path, app_domain):
