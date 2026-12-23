@@ -2,6 +2,7 @@ import json
 import os
 import pytest
 import requests
+import snapd
 from os.path import dirname, join
 from subprocess import check_output
 from syncloudlib.integration.hosts import add_host_alias
@@ -47,6 +48,7 @@ def module_setup(request, device, data_dir, platform_data_dir, app_dir, artifact
 def test_start(module_setup, device, app, domain, device_host):
     add_host_alias(app, device_host, domain)
     device.run_ssh('date', retries=100, throw=True)
+    snapd.settle(device)
     device.run_ssh('mkdir {0}'.format(TMP_DIR))
 
 
@@ -110,9 +112,13 @@ def test_restore(device, app_domain):
 
 
 def register(app_domain, email):
-    response = requests.post('https://{0}/identity/accounts/register'.format(app_domain), verify=False, json={
+    token = requests.post('https://{0}/identity/accounts/register/send-verification-email'.format(app_domain),
+                          verify=False, headers={'Accept': 'application/json'}, json={'email': email, 'name': email})
+    assert token.status_code == 200, token.text
+    response = requests.post('https://{0}/identity/accounts/register/finish'.format(app_domain), verify=False, json={
         'email': email,
         'name': email,
+        'emailVerificationToken': token.json(),
         'masterPasswordHash': MASTER_PASSWORD_HASH,
         'masterPasswordHint': '',
         'key': ENCRYPTED,
@@ -124,7 +130,8 @@ def register(app_domain, email):
 
 
 def login(app_domain, email):
-    response = requests.post('https://{0}/identity/connect/token'.format(app_domain), verify=False, data={
+    response = requests.post('https://{0}/identity/connect/token'.format(app_domain), verify=False,
+                             headers={'Bitwarden-Client-Version': '2026.12.0'}, data={
         'grant_type': 'password',
         'username': email,
         'password': MASTER_PASSWORD_HASH,
