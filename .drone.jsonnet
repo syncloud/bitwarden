@@ -48,7 +48,7 @@ local build(arch, test_ui) = [{
   ] + [
     {
       name: 'vaultwarden',
-      image: 'vaultwarden/server:' + version + '-alpine',
+      image: 'vaultwarden/server:' + version,
       commands: [
         './vaultwarden/build.sh',
       ],
