@@ -89,14 +89,14 @@ curl -O "http://ci.syncloud.org:8081/files/bitwarden/282-amd64/bookworm/desktop/
 - `nginx/` — nginx build/test scripts
 - `test/` — Python integration tests (pytest), UI tests (selenium), upgrade tests
 - `meta/snap.yaml` — Snap metadata (services: server, nginx, storage-change, access-change, backup/restore)
-- `build.sh` — Copies vaultwarden binary and web-vault from upstream container
+- `vaultwarden/` — copies the vaultwarden binary, its glibc libraries and web-vault from the upstream Debian image, launched through the bundled loader. Not the Alpine image: its mimalloc aborts on 16 KiB-page kernels (Raspberry Pi 5)
 - `package.sh` — Creates snap package
 
 ## Build pipeline steps (per arch)
 
 1. `version` — writes build number
 2. `nginx` / `nginx test` — build and test nginx
-3. `build` — copy vaultwarden binary from upstream Docker image
+3. `vaultwarden` / `vaultwarden test` — copy vaultwarden from the upstream Debian image; the test fails if the binary carries mimalloc
 4. `cli` — compile Go snap hooks
 5. `package` — create `.snap` file
 6. `test bookworm` — integration tests against platform service container
